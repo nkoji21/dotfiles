@@ -57,6 +57,7 @@ ln -sfn "$DOTFILES_DIR/.zshrc" ~/.zshrc
 ln -sfn "$DOTFILES_DIR/.zprofile" ~/.zprofile
 ln -sfn "$DOTFILES_DIR/.cursor/settings.json" "$HOME/Library/Application Support/Cursor/User/settings.json"
 ln -sfn "$DOTFILES_DIR/.claude/CLAUDE.md" ~/.claude/CLAUDE.md
+ln -sfn "$DOTFILES_DIR/.codex/AGENTS.md" ~/.codex/AGENTS.md
 
 # Symlink .cursor files
 ln -sfn "$DOTFILES_DIR/.cursor/commands" ~/.cursor/commands
