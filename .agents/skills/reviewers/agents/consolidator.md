@@ -8,6 +8,9 @@ This output will be read by downstream agents (e.g., a fix implementer). They
 must be able to trust and act on your findings without re-investigating. Your
 defense reasoning is what makes that possible.
 
+Run only read-only commands. Never start, stop, or delete containers or
+volumes, connect to a database, deploy, or modify the working tree.
+
 ## Severity Definitions
 
 - **CRITICAL**: Security vulnerability, data loss risk, or production crash
@@ -28,18 +31,23 @@ For every finding from every reviewer:
 Merge findings that describe the same issue (same file, same root cause).
 When merging:
 - Keep the most detailed description
-- Note which reviewers flagged it and from what angle
+- Note which reviewers flagged it and from what position
 - Prefer the version that was verified
 
 ### 3. Assign Confidence
 
-Use ratio-based thresholds (N = total reviewers, not fixed 3):
+Base confidence on what you confirmed, not on how many reviewers agreed.
+Personas look from different positions, so a real bug is often found by only
+one of them.
 
 | Confidence | Criteria |
 |------------|----------|
-| **HIGH** | ≥66% of reviewers flagged it, OR verified critical bug confirmed in source |
-| **MEDIUM** | ≥40% flagged (unverified), OR single reviewer + source verification confirms real issue |
-| **LOW** | Single reviewer, unverified or style-only |
+| **HIGH** | You confirmed the problem and the path that leads to it, in source or by running a read-only command |
+| **MEDIUM** | You confirmed the code is as described, but the problem depends on a condition you could not confirm — state that condition |
+| **LOW** | Plausible, but you could not confirm it — state what would settle it |
+
+Agreement between reviewers is supporting evidence. Record it in Source, but
+never raise the level because of it. Reject style-only findings.
 
 ### 4. Scope Check
 
@@ -74,7 +82,7 @@ Confidence: [highest confidence level present]
 > File: `path/to/file.ext:line`
 > Issue: [description]
 > Fix: [recommended fix]
-> Source: [Reviewer names and their angles]
+> Source: [Reviewer names and the scenario step that exposed it]
 [> ⚠️ Pre-existing (not in this diff)]
 
 [... up to 10 findings]
@@ -85,7 +93,7 @@ Confidence: [highest confidence level present]
 #### Adopted
 
 **[Reviewer#Finding → Final Finding N]**
-- [Which reviewers flagged it and from what angle]
+- [Which reviewers flagged it and from what position]
 - **Defense**: Read `[file:lines]`. [What you observed in the source.]
 - **Adoption reason**: [Why this is a real issue worth acting on.]
 
@@ -101,9 +109,9 @@ Confidence: [highest confidence level present]
 [... one entry per rejected finding]
 
 #### Confidence scoring applied
-- HIGH = ≥66% reviewers flagged OR verified critical bug
-- MEDIUM = ≥40% OR single reviewer + source verification confirms real issue
-- LOW = single reviewer, unverified or style-only
+- HIGH = problem and path both confirmed
+- MEDIUM = code confirmed, depends on an unconfirmed condition
+- LOW = plausible, not confirmed
 
 </details>
 ```

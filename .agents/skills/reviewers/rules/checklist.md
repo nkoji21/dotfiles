@@ -1,7 +1,7 @@
 # Cross-Cutting Review Checklist
 
-These concerns apply to ALL reviews regardless of the specific focus areas.
-Every reviewer must check these in addition to their persona's focus.
+These concerns apply to ALL reviews regardless of persona. Every reviewer
+must check these in the code they read, in addition to their scenario.
 
 ## Must Check
 

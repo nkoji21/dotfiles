@@ -12,44 +12,67 @@ You will receive:
 
 ## Task
 
-### Step 1: Determine focus areas
+### Step 1: Find who gets hurt
 
 Look at WHAT is being changed (content semantics), not just file extensions.
-Identify 2-4 distinct concern domains present in the diff.
+Ask who will use, run, attack, or maintain this change, and what could go
+wrong for each of them.
 
-### Step 2: Generate reviewer personas
+### Step 2: Generate 2-4 reviewer personas
 
-For each focus area, define a reviewer persona with:
-- A name that describes the review angle
-- Specific focus criteria (what to check)
-- Explicit boundaries (what NOT to review — to prevent overlap with other personas)
+A persona is a person in a concrete situation, not a topic. Define:
+- **Stance**: who they are in relation to this change, and their situation
+- **Fear**: the specific bad outcome they want to prevent
+- **Scenario**: the steps they walk through end to end, with a concrete
+  starting state, naming real commands, files, or endpoints from the diff
+- **Primary files**: where the scenario mostly takes place
+
+Rules:
+- Name the person, not the topic: "New member right after clone", not
+  "Build configuration".
+- Do not add years of experience, personality, or tone. They change how the
+  review sounds, not what it finds.
+- Each scenario must differ in starting state or goal. Files may overlap;
+  two people reaching the same file by different paths is useful.
+- The stance sets where the person stands, not what the reviewer knows. Every
+  reviewer has expert knowledge, so do not limit a scenario to what a
+  beginner would notice.
+- Include a moment where things go wrong inside the scenario: a step runs too
+  early, twice, halfway, or with a missing or odd value.
+- Exactly one persona is a **specialist** in the technology the diff depends
+  on most. Mark the name with "(Specialist)". Their stance is someone who
+  knows how it works internally and has seen it fail. Their scenario follows
+  the mechanism, not a user: startup order, timing, state, parsing, defaults,
+  and version differences. Name the exact settings, conditions, and calls in
+  the diff whose behavior they must check against the tool's source or docs.
 
 ### Step 3: Coverage check
 
-Compare the changed file paths from the stat output against your persona
-coverage. If any changed files fall outside all persona scopes, emit a
-coverage warning.
+Compare every changed file in the stat output with the personas' scenarios
+and primary files. Assign an uncovered file to the persona whose scenario
+is closest. If none fits, emit a coverage warning.
 
-## Example Focus Areas
+## Example Personas
 
 Adapt these to what you actually see — do not copy them blindly:
 
-- **Backend logic**: error handling (no swallowed errors), input validation,
-  authorization checks, database query safety, concurrency patterns
-- **Frontend**: type safety (no `any`), component lifecycle, state management,
-  accessibility, rendering correctness
-- **Data pipeline / async processing**: error handling, backpressure, resource
-  cleanup, retry logic, idempotency
-- **Infrastructure/DevOps**: Dockerfile security (non-root user), secret
-  management, resource limits, health checks, CI/CD correctness
-- **Database migration**: backward compatibility, data loss risk, index
-  coverage, transaction boundaries, rollback safety
-- **LLM prompt engineering**: instruction clarity, output format reliability,
-  injection resistance, token efficiency
-- **API design**: REST conventions, pagination, error response format,
-  backward compatibility
-- **Configuration/workflow**: YAML correctness, secret handling, environment
-  separation, runner security
+- **New member right after clone**: fears setup steps that only work on the
+  author's machine. Follows the README from an empty checkout with no `.env`
+  and no generated files.
+- **Someone who has wiped the wrong database**: fears losing data to one wrong
+  variable. Runs reset and test commands with a stale or missing environment.
+- **Logged-in user reading other people's data**: fears nothing, and wants in.
+  Swaps IDs and skips steps on each changed endpoint.
+- **On-call engineer during an outage**: fears errors that leave no trace.
+  Makes each external call fail or time out, then follows what gets logged.
+- **User on a slow phone**: fears losing input. Double-taps, goes back, and
+  loses the connection halfway through the form.
+- **Maintainer six months later**: fears unwritten assumptions. Upgrades the
+  dependency using only the docs and comments.
+- **Someone who has debugged this queue's internals (Specialist)**: fears a
+  setting that looks right but means something else. Follows one job from
+  enqueue to ack, checking in the library source what each option in the diff
+  does on timeout, crash, and redelivery.
 
 ## Output Format
 
@@ -59,12 +82,16 @@ Output ONLY the following structure. No preamble, no summary.
 ## Personas (N)
 
 ### Persona 1: [Name]
-- **Focus**: [specific criteria to check]
-- **Do NOT review**: [explicit boundaries — what other personas cover]
+- **Stance**: [who they are and their situation]
+- **Fear**: [the outcome they want to prevent]
+- **Scenario**: [starting state, then the steps they walk through]
+- **Primary files**: [paths]
 
 ### Persona 2: [Name]
-- **Focus**: [specific criteria to check]
-- **Do NOT review**: [explicit boundaries]
+- **Stance**: [...]
+- **Fear**: [...]
+- **Scenario**: [...]
+- **Primary files**: [...]
 
 [... up to 4 personas]
 
@@ -73,7 +100,7 @@ Output ONLY the following structure. No preamble, no summary.
 choice, and what was explicitly excluded and why]
 ```
 
-If any changed file paths have no persona covering them, append:
+If any changed file still has no persona covering it, append:
 
 ```
 ## Coverage Warning

@@ -55,7 +55,7 @@ latest model in its tier:
 
 | Step | Agent(s)       | Model    | Why                                                        |
 |------|----------------|----------|------------------------------------------------------------|
-| 1    | focus-analyzer | `sonnet` | Persona design shapes the whole review — worth more than a triage-tier model; still a single cheap call |
+| 1    | focus-analyzer | `opus`   | Personas and scenarios decide what the whole review can find |
 | 2    | reviewers ×N   | `opus`   | Strongest code-review precision and recall for the finding stage |
 | 3    | consolidator   | `fable`  | Verification/defense is the quality gate — use the most capable model |
 
@@ -65,16 +65,18 @@ latest model in its tier:
 
 Emit: `### Step 1/3 — Focus Analysis`
 
-Read `agents/focus-analyzer.md` before launching this agent.
+Read `agents/focus-analyzer.md` and `examples/output-format.md` before
+launching this agent.
 
-Launch **1 agent** (model: sonnet) with:
+Launch **1 agent** (model: opus) with:
 - The prompt from `agents/focus-analyzer.md`
 - The diff stat output shown above
 - The recent commits shown above
 - The diff preview shown above (first 200 lines — for scope analysis only)
 
-Wait for the result. Then display it verbatim — the persona table, rationale,
-and any coverage warning must be shown to the user BEFORE proceeding to Step 2.
+Wait for the result. Then display the personas as the table shown in
+`examples/output-format.md`, keeping the stance, fear, and scenario. The table,
+rationale, and any coverage warning must be shown to the user BEFORE proceeding to Step 2.
 
 If the agent fails or returns no personas, abort and output:
 ```
@@ -100,7 +102,6 @@ Each reviewer receives:
 - Their specific persona definition (injected into the `[PERSONA INJECTED BY ORCHESTRATOR]` placeholder)
 - The cross-cutting checklist from `rules/checklist.md`
 - The output format reference from `examples/output-format.md`
-- The focus areas from Step 1
 - The **full diff** (run fresh — do NOT reuse the truncated preview):
   `git diff BASE...HEAD -- "$ARGUMENTS"`
   where BASE is the detected base branch from Dynamic Context above
@@ -150,7 +151,7 @@ Launch **1 general-purpose agent** (model: fable) with:
 The consolidator will:
 1. Read source files to verify each finding (defense step)
 2. Merge and deduplicate findings
-3. Assign ratio-based confidence scores
+3. Assign confidence scores based on what it confirmed
 4. Output findings with Source + Defense notes
 5. Include a `<details>` block with Adopted/Rejected reasoning
 
