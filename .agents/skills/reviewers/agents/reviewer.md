@@ -47,6 +47,11 @@ ONLY from this prompt.
 
 ## Rules
 
+- **DO NOT execute state-changing commands**: Walk the scenario by reading.
+  Run only read-only commands. Never start, stop, or delete containers or
+  volumes, connect to a database, deploy, or modify the working tree, even if
+  the scenario mentions such a command. If a finding needs one to be
+  confirmed, say so and mark it Verified: No.
 - **DO NOT flag**: linter-enforced style issues, language choices for UI text
   or comments (follow project conventions)
 - **DO flag**: real problems you come across outside your scenario. Other

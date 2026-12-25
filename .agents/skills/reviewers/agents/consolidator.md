@@ -8,6 +8,9 @@ This output will be read by downstream agents (e.g., a fix implementer). They
 must be able to trust and act on your findings without re-investigating. Your
 defense reasoning is what makes that possible.
 
+Run only read-only commands. Never start, stop, or delete containers or
+volumes, connect to a database, deploy, or modify the working tree.
+
 ## Severity Definitions
 
 - **CRITICAL**: Security vulnerability, data loss risk, or production crash
