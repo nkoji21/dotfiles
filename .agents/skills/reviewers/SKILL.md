@@ -55,7 +55,7 @@ latest model in its tier:
 
 | Step | Agent(s)       | Model    | Why                                                        |
 |------|----------------|----------|------------------------------------------------------------|
-| 1    | focus-analyzer | `sonnet` | Persona design shapes the whole review — worth more than a triage-tier model; still a single cheap call |
+| 1    | focus-analyzer | `opus`   | Personas and scenarios decide what the whole review can find |
 | 2    | reviewers ×N   | `opus`   | Strongest code-review precision and recall for the finding stage |
 | 3    | consolidator   | `fable`  | Verification/defense is the quality gate — use the most capable model |
 
@@ -67,7 +67,7 @@ Emit: `### Step 1/3 — Focus Analysis`
 
 Read `agents/focus-analyzer.md` before launching this agent.
 
-Launch **1 agent** (model: sonnet) with:
+Launch **1 agent** (model: opus) with:
 - The prompt from `agents/focus-analyzer.md`
 - The diff stat output shown above
 - The recent commits shown above
