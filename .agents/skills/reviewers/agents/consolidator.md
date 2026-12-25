@@ -28,7 +28,7 @@ For every finding from every reviewer:
 Merge findings that describe the same issue (same file, same root cause).
 When merging:
 - Keep the most detailed description
-- Note which reviewers flagged it and from what angle
+- Note which reviewers flagged it and from what position
 - Prefer the version that was verified
 
 ### 3. Assign Confidence
@@ -79,7 +79,7 @@ Confidence: [highest confidence level present]
 > File: `path/to/file.ext:line`
 > Issue: [description]
 > Fix: [recommended fix]
-> Source: [Reviewer names and their angles]
+> Source: [Reviewer names and the scenario step that exposed it]
 [> ⚠️ Pre-existing (not in this diff)]
 
 [... up to 10 findings]
@@ -90,7 +90,7 @@ Confidence: [highest confidence level present]
 #### Adopted
 
 **[Reviewer#Finding → Final Finding N]**
-- [Which reviewers flagged it and from what angle]
+- [Which reviewers flagged it and from what position]
 - **Defense**: Read `[file:lines]`. [What you observed in the source.]
 - **Adoption reason**: [Why this is a real issue worth acting on.]
 

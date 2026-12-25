@@ -7,18 +7,15 @@
 
 Generated **3** review personas from diff analysis.
 
-| #  | Persona          | Focus                              | Boundaries (won't review)           |
-|----|------------------|------------------------------------|-------------------------------------|
-| R1 | Security Auditor | Auth flows, input validation,      | UI layout, test naming,             |
-|    |                  | secrets exposure                   | performance                         |
-| R2 | API Design       | REST conventions, request/response | Internal helpers, CSS, auth logic   |
-|    |                  | contracts, error shapes            |                                     |
-| R3 | Error Handling   | Error propagation, edge cases,     | Happy-path logic, naming style,     |
-|    |                  | failure paths, resource cleanup    | API contracts                       |
+| #  | Persona (stance) | Fear | Scenario | Primary files |
+|----|------------------|------|----------|---------------|
+| R1 | Attacker with a free account | (wants in) | Log in normally, then send crafted input to each changed endpoint | `src/auth/`, `src/api/handlers/` |
+| R2 | Developer of an existing API client | An update that breaks their app without notice | Call the changed endpoints with last month's client code, including error cases | `src/api/handlers/`, `src/api/types.ts` |
+| R3 | On-call engineer who knows the DB driver's internals (Specialist) | A timeout that the code treats as success | Follow one query from pool checkout to release, checking in the driver source what each timeout and retry option in the diff does | `src/utils/`, `src/auth/` |
 
 **Rationale:** Changes touch `src/auth/`, `src/api/handlers/`, and
 error-wrapping utilities. No UI or infrastructure changes detected —
-skipped frontend and ops personas.
+skipped end-user and deployment personas.
 ```
 
 With coverage warning:
@@ -42,9 +39,9 @@ With coverage warning:
 
 | Reviewer           | Verdict         | Findings | Top Concern                              |
 |--------------------|-----------------|----------|------------------------------------------|
-| R1 Security Audit  | REQUEST_CHANGES | 3        | Unsanitized user input in `handleLogin`  |
-| R2 API Design      | APPROVE         | 1        | Minor: inconsistent error response shape |
-| R3 Error Handling  | REQUEST_CHANGES | 2        | Swallowed error in `retryWithBackoff`    |
+| R1 Attacker        | REQUEST_CHANGES | 3        | Unsanitized user input in `handleLogin`  |
+| R2 API client dev  | APPROVE         | 1        | Minor: inconsistent error response shape |
+| R3 On-call         | REQUEST_CHANGES | 2        | Swallowed error in `retryWithBackoff`    |
 ```
 
 ### With reviewer failure:
@@ -56,11 +53,11 @@ With coverage warning:
 
 | Reviewer           | Verdict         | Findings | Top Concern                              |
 |--------------------|-----------------|----------|------------------------------------------|
-| R1 Security Audit  | REQUEST_CHANGES | 3        | Unsanitized user input in `handleLogin`  |
-| R2 API Design      | FAILED          | —        | Agent returned malformed output          |
-| R3 Error Handling  | REQUEST_CHANGES | 2        | Swallowed error in `retryWithBackoff`    |
+| R1 Attacker        | REQUEST_CHANGES | 3        | Unsanitized user input in `handleLogin`  |
+| R2 API client dev  | FAILED          | —        | Agent returned malformed output          |
+| R3 On-call         | REQUEST_CHANGES | 2        | Swallowed error in `retryWithBackoff`    |
 
-> **Degraded coverage:** R2 (API Design) failed. API design concerns are not
+> **Degraded coverage:** R2 (API client dev) failed. Impact on existing API clients is not
 > covered in this review. Results are based on 2/3 successful reviewers.
 ```
 
@@ -83,20 +80,20 @@ Confidence: HIGH
 > Issue: `req.body.email` passed directly to `db.query()` with no sanitization,
 > enabling SQL injection.
 > Fix: Use parameterized query: `db.query('SELECT * FROM users WHERE email = $1', [email])`
-> Source: R1 (Security Audit), R3 (Error Handling)
+> Source: R1 (Attacker), R3 (On-call)
 
 **2. [WARNING] Swallowed error discards stack trace** — Confidence: HIGH (1/3 reviewers)
 > File: `src/utils/retryWithBackoff.ts:18`
 > Issue: `catch` block calls `console.log(err)` then returns `null`. Callers
 > do not check for null — downstream NPE is likely.
 > Fix: Re-throw wrapped error: `throw new Error('retry failed', { cause: err })`
-> Source: R3 (Error Handling)
+> Source: R3 (On-call)
 
 **3. [SUGGESTION] Inconsistent error response shape** — Confidence: MEDIUM (1/3 reviewers)
 > File: `src/api/handlers/users.ts:55`
 > Issue: Returns `{ error: string }` while other handlers use `{ message: string, code: string }`.
 > Fix: Align with `ErrorResponse` type from `src/api/types.ts`
-> Source: R2 (API Design)
+> Source: R2 (API client dev)
 > ⚠️ Pre-existing (not introduced by this diff)
 
 ### Summary
@@ -116,7 +113,7 @@ Confidence: HIGH
   chain in `src/api/middleware/` — no upstream sanitization layer present.
   The injection vector is real and exploitable.
 - **Adoption reason**: Verified independently. 2/3 reviewers converged on
-  the same root cause from different angles. CRITICAL severity justified —
+  the same root cause from different positions. CRITICAL severity justified —
   direct SQL injection in auth path.
 
 **R3#1 → Finding 2 (Swallowed error)**
@@ -195,8 +192,8 @@ All reviewer findings were rejected after source verification:
 **Overall: COMMENT** (1/2 successful reviewers; 1 failed)
 Confidence: MEDIUM
 
-> ⚠️ R2 (API Design) failed. Results may be less comprehensive.
-> API design concerns were not reviewed.
+> ⚠️ R2 (API client dev) failed. Results may be less comprehensive.
+> Impact on existing API clients was not reviewed.
 
 #### Findings
 
