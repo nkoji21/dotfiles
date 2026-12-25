@@ -150,7 +150,7 @@ Launch **1 general-purpose agent** (model: fable) with:
 The consolidator will:
 1. Read source files to verify each finding (defense step)
 2. Merge and deduplicate findings
-3. Assign ratio-based confidence scores
+3. Assign confidence scores based on what it confirmed
 4. Output findings with Source + Defense notes
 5. Include a `<details>` block with Adopted/Rejected reasoning
 

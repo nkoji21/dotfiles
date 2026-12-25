@@ -85,14 +85,14 @@ Confidence: HIGH
 > Fix: Use parameterized query: `db.query('SELECT * FROM users WHERE email = $1', [email])`
 > Source: R1 (Security Audit), R3 (Error Handling)
 
-**2. [WARNING] Swallowed error discards stack trace** — Confidence: MEDIUM (1/3, verified)
+**2. [WARNING] Swallowed error discards stack trace** — Confidence: HIGH (1/3 reviewers)
 > File: `src/utils/retryWithBackoff.ts:18`
 > Issue: `catch` block calls `console.log(err)` then returns `null`. Callers
 > do not check for null — downstream NPE is likely.
 > Fix: Re-throw wrapped error: `throw new Error('retry failed', { cause: err })`
 > Source: R3 (Error Handling)
 
-**3. [SUGGESTION] Inconsistent error response shape** — Confidence: LOW (1/3)
+**3. [SUGGESTION] Inconsistent error response shape** — Confidence: MEDIUM (1/3 reviewers)
 > File: `src/api/handlers/users.ts:55`
 > Issue: Returns `{ error: string }` while other handlers use `{ message: string, code: string }`.
 > Fix: Align with `ErrorResponse` type from `src/api/types.ts`
@@ -101,7 +101,7 @@ Confidence: HIGH
 
 ### Summary
 - Total: 3 (Critical: 1, Warning: 1, Suggestion: 1)
-- Confidence: HIGH 1 | MEDIUM 1 | LOW 1
+- Confidence: HIGH 2 | MEDIUM 1 | LOW 0
 - Reviewers: 3/3 succeeded
 
 <details>
@@ -126,14 +126,15 @@ Confidence: HIGH
   null but callers assume non-null. Downstream NPE confirmed.
 - **Adoption reason**: Verified against source. Only 1/3 flagged but the
   evidence is clear and the downstream impact is a production crash path.
-  Elevated to MEDIUM confidence.
+  HIGH confidence: the path from the catch block to the crash is confirmed.
 
 **R2#1 → Finding 3 (Error response shape)**
 - **Defense**: Read `src/api/handlers/users.ts:50-60` and `src/api/types.ts`.
   The `ErrorResponse` type exists and is used in 4 of 6 handlers. This handler
   uses a different shape. The inconsistency is real but pre-dates this diff.
 - **Adoption reason**: Real inconsistency, included as SUGGESTION so the
-  implementer is aware. Annotated as pre-existing to clarify scope.
+  implementer is aware. MEDIUM confidence: whether any client reads the error
+  body could not be confirmed. Annotated as pre-existing to clarify scope.
 
 #### Rejected
 
@@ -146,9 +147,9 @@ Confidence: HIGH
   Flagging this would be noise for a downstream implementer.
 
 #### Confidence scoring applied
-- HIGH = ≥66% reviewers flagged OR verified critical bug confirmed in source
-- MEDIUM = ≥40% OR single reviewer + source verification confirms real issue
-- LOW = single reviewer, unverified or style-only
+- HIGH = problem and path both confirmed
+- MEDIUM = code confirmed, depends on an unconfirmed condition
+- LOW = plausible, not confirmed
 
 </details>
 ```
@@ -177,9 +178,9 @@ All reviewer findings were rejected after source verification:
   Not a defect.
 
 #### Confidence scoring applied
-- HIGH = ≥66% reviewers flagged OR verified critical bug
-- MEDIUM = ≥40% OR single reviewer + source verification confirms real issue
-- LOW = single reviewer, unverified or style-only
+- HIGH = problem and path both confirmed
+- MEDIUM = code confirmed, depends on an unconfirmed condition
+- LOW = plausible, not confirmed
 
 </details>
 ```
@@ -199,7 +200,7 @@ Confidence: MEDIUM
 
 #### Findings
 
-**1. [WARNING] ...** — Confidence: MEDIUM (1/2, verified)
+**1. [WARNING] ...** — Confidence: MEDIUM (1/2 reviewers)
 ...
 
 ### Summary

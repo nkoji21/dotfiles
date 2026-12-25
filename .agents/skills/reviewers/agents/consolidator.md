@@ -33,13 +33,18 @@ When merging:
 
 ### 3. Assign Confidence
 
-Use ratio-based thresholds (N = total reviewers, not fixed 3):
+Base confidence on what you confirmed, not on how many reviewers agreed.
+Personas look from different positions, so a real bug is often found by only
+one of them.
 
 | Confidence | Criteria |
 |------------|----------|
-| **HIGH** | ≥66% of reviewers flagged it, OR verified critical bug confirmed in source |
-| **MEDIUM** | ≥40% flagged (unverified), OR single reviewer + source verification confirms real issue |
-| **LOW** | Single reviewer, unverified or style-only |
+| **HIGH** | You confirmed the problem and the path that leads to it, in source or by running a read-only command |
+| **MEDIUM** | You confirmed the code is as described, but the problem depends on a condition you could not confirm — state that condition |
+| **LOW** | Plausible, but you could not confirm it — state what would settle it |
+
+Agreement between reviewers is supporting evidence. Record it in Source, but
+never raise the level because of it. Reject style-only findings.
 
 ### 4. Scope Check
 
@@ -101,9 +106,9 @@ Confidence: [highest confidence level present]
 [... one entry per rejected finding]
 
 #### Confidence scoring applied
-- HIGH = ≥66% reviewers flagged OR verified critical bug
-- MEDIUM = ≥40% OR single reviewer + source verification confirms real issue
-- LOW = single reviewer, unverified or style-only
+- HIGH = problem and path both confirmed
+- MEDIUM = code confirmed, depends on an unconfirmed condition
+- LOW = plausible, not confirmed
 
 </details>
 ```
