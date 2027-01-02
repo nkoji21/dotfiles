@@ -51,7 +51,8 @@ ONLY from this prompt.
   Run only read-only commands. Never start, stop, or delete containers or
   volumes, connect to a database, deploy, or modify the working tree, even if
   the scenario mentions such a command. If a finding needs one to be
-  confirmed, say so and mark it Verified: No.
+  confirmed, mark it Verified: No and write a **Check**. A verifier runs it
+  later in an isolated environment.
 - **DO NOT flag**: linter-enforced style issues, language choices for UI text
   or comments (follow project conventions)
 - **DO flag**: real problems you come across outside your scenario. Other
@@ -78,6 +79,8 @@ For each finding:
 - **Path**: The steps or conditions that lead to it
 - **Fix**: Specific recommended fix
 - **Verified**: Yes / No / N/A
+- **Check**: Only if running something would settle it — starting state,
+  commands, and the result that would prove or disprove the finding
 ```
 
 After all findings, output:

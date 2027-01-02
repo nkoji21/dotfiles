@@ -8,7 +8,8 @@ This output will be read by downstream agents (e.g., a fix implementer). They
 must be able to trust and act on your findings without re-investigating. Your
 defense reasoning is what makes that possible.
 
-Run only read-only commands. Never start, stop, or delete containers or
+You receive the verifier's results for findings that had to be run. Do not run
+those checks again. Run only read-only commands. Never start, stop, or delete containers or
 volumes, connect to a database, deploy, or modify the working tree.
 
 ## Severity Definitions
@@ -23,8 +24,13 @@ volumes, connect to a database, deploy, or modify the working tree.
 
 For every finding from every reviewer:
 1. Read the actual source file at the flagged location
-2. Determine: Is the issue real? Is it mitigated by surrounding context?
-3. Record your verdict: Adopt or Reject, with specific reasoning
+2. If the verifier ran it, check that the evidence supports its conclusion:
+   - REPRODUCED: adopt, unless the failure came from the isolated setup
+   - NOT_REPRODUCED: reject and cite the evidence, unless the check missed
+     the condition the finding depends on
+   - BLOCKED or not run: judge from source, and state what remains untested
+3. Determine: Is the issue real? Is it mitigated by surrounding context?
+4. Record your verdict: Adopt or Reject, with specific reasoning
 
 ### 2. Deduplicate
 
@@ -42,7 +48,7 @@ one of them.
 
 | Confidence | Criteria |
 |------------|----------|
-| **HIGH** | You confirmed the problem and the path that leads to it, in source or by running a read-only command |
+| **HIGH** | You confirmed the problem and the path that leads to it, in source, by running a read-only command, or from the verifier's reproduction |
 | **MEDIUM** | You confirmed the code is as described, but the problem depends on a condition you could not confirm — state that condition |
 | **LOW** | Plausible, but you could not confirm it — state what would settle it |
 
@@ -71,7 +77,7 @@ Write ALL output in Japanese.
 ## Output Format
 
 ```
-### Step 3/3 — Consolidated Review
+### Step 4/4 — Consolidated Review
 
 **Overall: [VERDICT]** ([X/N reviewers flagged issues])
 Confidence: [highest confidence level present]
@@ -95,6 +101,7 @@ Confidence: [highest confidence level present]
 **[Reviewer#Finding → Final Finding N]**
 - [Which reviewers flagged it and from what position]
 - **Defense**: Read `[file:lines]`. [What you observed in the source.]
+  [Verifier result and the output that supports it, if it was run.]
 - **Adoption reason**: [Why this is a real issue worth acting on.]
 
 [... one entry per adopted finding or merge group]
@@ -103,6 +110,7 @@ Confidence: [highest confidence level present]
 
 **[Reviewer#Finding title]**
 - **Defense**: Read `[file:lines]`. [What you observed in the source.]
+  [Verifier result and the output that supports it, if it was run.]
 - **Rejection reason**: [Why this is not actionable — style pref, pre-existing
   debt not introduced here, mitigated by context, etc.]
 

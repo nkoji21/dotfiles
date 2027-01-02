@@ -1,6 +1,6 @@
 ---
 name: reviewers
-description: "Multi-agent code review with dynamic personas and confidence-scored findings. Spawns 2-4 reviewers tailored to the diff, then a defender/consolidator (Fable) that verifies each finding against source and explains every adoption and rejection decision."
+description: "Multi-agent code review with dynamic personas and confidence-scored findings. Spawns 2-4 reviewers tailored to the diff, then a verifier that runs unsettled checks in an isolated environment, and a defender/consolidator (Fable) that verifies each finding against source and explains every adoption and rejection decision."
 argument-hint: "[path or file filter]"
 user-invocable: true
 allowed-tools: "Agent Bash Read Glob Grep"
@@ -57,13 +57,14 @@ latest model in its tier:
 |------|----------------|----------|------------------------------------------------------------|
 | 1    | focus-analyzer | `opus`   | Personas and scenarios decide what the whole review can find |
 | 2    | reviewers ×N   | `opus`   | Strongest code-review precision and recall for the finding stage |
-| 3    | consolidator   | `fable`  | Verification/defense is the quality gate — use the most capable model |
+| 3    | verifier       | `opus`   | Must keep the environment isolated and tell a real reproduction from a setup failure |
+| 4    | consolidator   | `fable`  | Verification/defense is the quality gate — use the most capable model |
 
 ---
 
 ### Step 1: Focus Analysis
 
-Emit: `### Step 1/3 — Focus Analysis`
+Emit: `### Step 1/4 — Focus Analysis`
 
 Read `agents/focus-analyzer.md` and `examples/output-format.md` before
 launching this agent.
@@ -87,7 +88,7 @@ Step 1 failed — could not determine review focus. Re-run the review.
 
 ### Step 2: Parallel Review
 
-Emit: `### Step 2/3 — Parallel Review`
+Emit: `### Step 2/4 — Parallel Review`
 
 Read `agents/reviewer.md`, `rules/checklist.md`, and `examples/output-format.md`
 before launching reviewers.
@@ -121,7 +122,7 @@ After all reviewers complete, display the Individual Verdicts table:
 ```
 
 Do not show full findings here — only the summary. Full findings appear in
-Step 3 after defense verification.
+Step 4 after defense verification.
 
 **Partial failure handling**: If a reviewer fails or returns malformed output,
 mark them as FAILED in the table and add a degraded coverage warning blockquote.
@@ -135,9 +136,36 @@ ABORT — Only N/N reviewers succeeded (minimum 2 required). Re-run the review.
 
 ---
 
-### Step 3: Defense & Consolidation
+### Step 3: Verification
 
-Emit: `### Step 3/3 — Consolidated Review`
+Emit: `### Step 3/4 — Verification`
+
+Collect the findings that have a **Check**. Skip this step, and say why in one
+line, if:
+- No finding has a Check
+- The change comes from a fork or from an author who is not a collaborator on
+  the repository, or you cannot tell. Running it would execute untrusted code
+  on this machine. Run it only if the user has explicitly agreed.
+
+Otherwise, read `agents/verifier.md` and launch **1 general-purpose agent**
+(model: opus) with:
+- The prompt from `agents/verifier.md`
+- The collected findings with their Checks, labeled by reviewer (e.g. R1#2)
+- The full SHA of the reviewed commit and the original repository path
+
+Use one verifier, not one per finding: parallel runs would compete for ports
+and repeat the same setup.
+
+Display the results as the table shown in `examples/output-format.md`. If
+cleanup is incomplete, tell the user what remains. If the verifier fails,
+check for a leftover worktree or containers, tell the user, and continue to
+Step 4 with those findings marked as not run.
+
+---
+
+### Step 4: Defense & Consolidation
+
+Emit: `### Step 4/4 — Consolidated Review`
 
 Read `agents/consolidator.md` and `examples/output-format.md` before launching.
 
@@ -145,11 +173,12 @@ Launch **1 general-purpose agent** (model: fable) with:
 - The prompt from `agents/consolidator.md`
 - The output format from `examples/output-format.md`
 - All reviewer results from Step 2
+- The verifier's full results from Step 3, or the reason it was skipped
 - The changed files list from Dynamic Context above
 - The detected base branch (so it can run `git diff` if needed for verification)
 
 The consolidator will:
-1. Read source files to verify each finding (defense step)
+1. Verify each finding against source and the verifier's evidence (defense step)
 2. Merge and deduplicate findings
 3. Assign confidence scores based on what it confirmed
 4. Output findings with Source + Defense notes

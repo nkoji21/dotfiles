@@ -45,6 +45,12 @@ Rules:
   the mechanism, not a user: startup order, timing, state, parsing, defaults,
   and version differences. Name the exact settings, conditions, and calls in
   the diff whose behavior they must check against the tool's source or docs.
+- Include one **attacker** by default. Mark the name with "(Attacker)". Give
+  them a concrete position and goal taken from the diff: an outsider, a
+  logged-in user, a former member, a malicious member, or someone who
+  controls a dependency or a PR. Omit them only if the diff changes nothing
+  an attacker can reach or influence, and say why in the Rationale. CI
+  workflows, dependencies, and infrastructure count as reachable.
 
 ### Step 3: Coverage check
 
