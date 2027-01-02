@@ -3,7 +3,7 @@
 ## Step 1: Focus Analyzer Output
 
 ```markdown
-### Step 1/3 — Focus Analysis
+### Step 1/4 — Focus Analysis
 
 Generated **3** review personas from diff analysis.
 
@@ -33,7 +33,7 @@ With coverage warning:
 ### Individual Verdicts Table
 
 ```markdown
-### Step 2/3 — Parallel Review
+### Step 2/4 — Parallel Review
 
 #### Individual Verdicts
 
@@ -47,7 +47,7 @@ With coverage warning:
 ### With reviewer failure:
 
 ```markdown
-### Step 2/3 — Parallel Review
+### Step 2/4 — Parallel Review
 
 #### Individual Verdicts
 
@@ -63,12 +63,36 @@ With coverage warning:
 
 ---
 
-## Step 3: Consolidated Review Output
+## Step 3: Verification Output
+
+```markdown
+### Step 3/4 — Verification
+
+| Finding | Result | Evidence |
+|---------|--------|----------|
+| R3#1 Swallowed error | REPRODUCED | With the DB stopped, `GET /users` returned 500 with `Cannot read properties of null` |
+| R3#2 Pool never recovers | NOT_REPRODUCED | After the DB restarted, the next 20 requests all succeeded |
+| R2#2 Old client breaks | BLOCKED | The old client package is not published |
+
+Cleanup: Complete
+```
+
+When skipped:
+
+```markdown
+### Step 3/4 — Verification
+
+Skipped: no finding needed to be run.
+```
+
+---
+
+## Step 4: Consolidated Review Output
 
 ### Standard output (with findings):
 
 ```markdown
-### Step 3/3 — Consolidated Review
+### Step 4/4 — Consolidated Review
 
 **Overall: REQUEST_CHANGES** (2/3 reviewers flagged issues)
 Confidence: HIGH
@@ -156,7 +180,7 @@ Confidence: HIGH
 ## Approve Output (No Findings)
 
 ```markdown
-### Step 3/3 — Consolidated Review
+### Step 4/4 — Consolidated Review
 
 **Overall: APPROVE**
 **Reviewers**: 3/3 succeeded
@@ -187,7 +211,7 @@ All reviewer findings were rejected after source verification:
 ## Partial Failure + Degraded Coverage
 
 ```markdown
-### Step 3/3 — Consolidated Review
+### Step 4/4 — Consolidated Review
 
 **Overall: COMMENT** (1/2 successful reviewers; 1 failed)
 Confidence: MEDIUM
